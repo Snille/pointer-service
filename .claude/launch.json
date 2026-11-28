@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pointer-service-fake",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["src/server.js"],
+      "env": { "PORT": "3240", "POINTER_DRIVER": "fake", "POINTER_DB": "./data/dev.sqlite" },
+      "port": 3240
+    }
+  ]
+}

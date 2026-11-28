@@ -1,0 +1,16 @@
+# History
+
+Newest first.
+
+## 0.1.0 — 2026-11-28
+
+First version.
+
+- Pointers, targets and aims in SQLite. Any number of pointers; each target keeps a preferred order of aims.
+- Core service shared by the REST API, MCP (`list_targets`, `list_pointers`, `point_at`, `point_raw`, `laser_off`) and the UI.
+- `point_at` uses the first online pointer, or every online pointer with `all`.
+- Drivers: `fake` (no hardware) and `ha` (ESPHome actions through the Home Assistant REST API, online check on the laser switch).
+- Storage System import of every location id as a target.
+- Teach UI: dark by default with a theme toggle, live sliders, arrow keys, aim order.
+- Optional API key. Requests from other browser origins are refused.
+- Dockerfile that runs the tests in the build, local compose file and Portainer stack file.

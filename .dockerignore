@@ -1,0 +1,9 @@
+.git
+.claude
+.env
+.env.*
+data
+node_modules
+docs
+*.md
+compose*.yaml

@@ -1,0 +1,21 @@
+# Portainer stack. Set the variables in the stack's environment, never in this file.
+name: pointer-service
+services:
+  pointer-service:
+    image: ${POINTER_IMAGE:-mrsnille/pointer-service:0.1.0}
+    ports:
+      # Publish on the LAN only; never forward this port from the internet.
+      - "${POINTER_BIND:-0.0.0.0}:${POINTER_PORT:-3240}:3240"
+    environment:
+      POINTER_DRIVER: ${POINTER_DRIVER:-ha}
+      POINTER_API_KEY: ${POINTER_API_KEY:-}
+      HA_URL: ${HA_URL:?Set the Home Assistant URL}
+      HA_TOKEN: ${HA_TOKEN:?Set a Home Assistant long-lived access token}
+      STORAGESYSTEM_URL: ${STORAGESYSTEM_URL:-}
+      STORAGESYSTEM_KEY: ${STORAGESYSTEM_KEY:-}
+      TZ: ${TZ:-Europe/Stockholm}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+volumes:
+  data:

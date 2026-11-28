@@ -1,0 +1,12 @@
+# Local development: builds the image from this folder. Copy .env.example to .env first.
+name: pointer-service-dev
+services:
+  pointer-service:
+    build: .
+    ports:
+      - "${POINTER_PORT:-3240}:3240"
+    env_file: .env
+    volumes:
+      - dev-data:/data
+volumes:
+  dev-data:
