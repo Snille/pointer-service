@@ -119,9 +119,9 @@ actions:
 
 ## Deploy (Portainer)
 
-1. `npm run check`.
-2. Build and push: `docker build -t mrsnille/pointer-service:<version> -t mrsnille/pointer-service:latest .`
-   then `docker push` both tags.
+1. Bump `VERSION`, add the entry to `docs/HISTORY.md`, run `npm run check` and commit.
+2. Tag and push: `git tag v<version>` and `git push origin main v<version>`. GitHub Actions runs the tests,
+   publishes `ghcr.io/snille/pointer-service:<version>` and `:latest`, and creates the release.
 3. In Portainer, create or update the stack from `compose.portainer.yaml`. Set `HA_URL`, `HA_TOKEN`
    and the other variables in the stack environment.
 4. Check `GET /healthz`.

@@ -14,3 +14,4 @@ First version.
 - Teach UI: dark by default with a theme toggle, live sliders, arrow keys, aim order.
 - Optional API key. Requests from other browser origins are refused.
 - Dockerfile that runs the tests in the build, local compose file and Portainer stack file.
+- GitHub Actions: tests on every push; a `v*` tag publishes the image to ghcr.io and creates the release.
