@@ -94,7 +94,14 @@ claude mcp add --transport http --scope user pointer-service http://<host>:3240/
 
 ## Storage System link (Home Assistant)
 
-Storage System needs no change. Home Assistant calls `point_at` when a search has one result:
+Storage System needs no change. Its Home Assistant integration fires the event
+`storagesystem_result` after every search or question. `location_id` holds the place of the best match.
+
+**Node-RED** (no Home Assistant restart needed): an `events: all` node for `storagesystem_result` →
+a function node that reads `msg.payload.event.location_id` (stop when it is empty) and sets
+`msg.payload = { target }` → an `http request` node, `POST http://<host>:3240/api/point-at`, return a parsed JSON object.
+
+**Home Assistant automation**, as an alternative (a new `rest_command` needs a restart):
 
 ```yaml
 # configuration.yaml
