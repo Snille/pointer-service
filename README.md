@@ -60,13 +60,16 @@ Open `/`. Add the pointers in the Pointers panel. Then:
 2. Pick a pointer. With **Live** on, the dot follows the sliders. Arrow keys move it 0.5° (Shift: 2°).
 3. Press **Save aim**. Order several aims with ↑ ↓.
 
+If left/right or up/down feel the wrong way, tick **Reverse** on that axis. It is saved for the
+pointer and only flips the controls; the saved angles stay the same.
+
 ## REST API
 
 | Method and path | Body | Does |
 | --- | --- | --- |
 | `GET /healthz` | | Health and version. No key needed. |
 | `GET /api/pointers` | | Pointers with online status. |
-| `POST /api/pointers` | `{id, name?, driver?, haDevice?, haEntity?, enabled?}` | Add or update a pointer. |
+| `POST /api/pointers` | `{id, name?, driver?, haDevice?, haEntity?, enabled?, reversePan?, reverseTilt?}` | Add or update a pointer. A reverse flag that is left out keeps its value. |
 | `DELETE /api/pointers/:id` | | Delete a pointer and its aims. |
 | `GET /api/targets?query=` | | Targets with their aims. |
 | `POST /api/targets` | `{name, title?}` | Add a target. |

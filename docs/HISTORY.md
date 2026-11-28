@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 0.2.0 — 2026-11-28
+
+- **Reverse** check box on the Pan and Tilt rows of the teach UI. It is saved per pointer
+  (`reversePan`, `reverseTilt`), because the direction depends on the wall the pointer hangs on.
+  It flips the slider, the nudge buttons and the arrow keys. Saved angles do not change.
+- Databases from 0.1.0 get the two new columns at start.
+
 ## 0.1.0 — 2026-11-28
 
 First version.

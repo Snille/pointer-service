@@ -18,6 +18,8 @@ export class Store {
         ha_entity TEXT,
         host TEXT,
         enabled INTEGER NOT NULL DEFAULT 1,
+        reverse_pan INTEGER NOT NULL DEFAULT 0,
+        reverse_tilt INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS targets (
@@ -36,6 +38,11 @@ export class Store {
         PRIMARY KEY (target, pointer)
       );
     `);
+    // Databases from 0.1.0 lack the reverse columns.
+    const columns = this.db.prepare('PRAGMA table_info(pointers)').all().map(c => c.name);
+    for (const c of ['reverse_pan', 'reverse_tilt']) {
+      if (!columns.includes(c)) this.db.exec(`ALTER TABLE pointers ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
+    }
   }
 
   close() { this.db.close(); }
@@ -50,11 +57,13 @@ export class Store {
   }
 
   savePointer(p) {
-    this.db.prepare(`INSERT INTO pointers (id, name, driver, ha_device, ha_entity, host, enabled, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    this.db.prepare(`INSERT INTO pointers (id, name, driver, ha_device, ha_entity, host, enabled, reverse_pan, reverse_tilt, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET name = excluded.name, driver = excluded.driver, ha_device = excluded.ha_device,
-        ha_entity = excluded.ha_entity, host = excluded.host, enabled = excluded.enabled`)
-      .run(p.id, p.name, p.driver, p.haDevice ?? null, p.haEntity ?? null, p.host ?? null, p.enabled ? 1 : 0, new Date().toISOString());
+        ha_entity = excluded.ha_entity, host = excluded.host, enabled = excluded.enabled,
+        reverse_pan = excluded.reverse_pan, reverse_tilt = excluded.reverse_tilt`)
+      .run(p.id, p.name, p.driver, p.haDevice ?? null, p.haEntity ?? null, p.host ?? null, p.enabled ? 1 : 0,
+        p.reversePan ? 1 : 0, p.reverseTilt ? 1 : 0, new Date().toISOString());
     return this.pointer(p.id);
   }
 
@@ -122,6 +131,7 @@ export class Store {
   }
 }
 
-const toPointer = r => ({ id: r.id, name: r.name, driver: r.driver, haDevice: r.ha_device, haEntity: r.ha_entity, host: r.host, enabled: !!r.enabled });
+const toPointer = r => ({ id: r.id, name: r.name, driver: r.driver, haDevice: r.ha_device, haEntity: r.ha_entity, host: r.host, enabled: !!r.enabled,
+  reversePan: !!r.reverse_pan, reverseTilt: !!r.reverse_tilt });
 const toTarget = r => ({ name: r.name, title: r.title, source: r.source });
 const toAim = r => ({ target: r.target, pointer: r.pointer, pan: r.pan, tilt: r.tilt, priority: r.priority });

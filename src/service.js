@@ -39,6 +39,9 @@ export class PointerService {
     const driver = text(input.driver, 'driver', { optional: true }) || this.defaultDriver;
     if (!this.drivers[driver]) throw new InputError(`driver must be one of: ${Object.keys(this.drivers).join(', ')}.`);
     const id = identifier(input.id, 'id');
+    const old = this.store.pointer(id);
+    // reversePan / reverseTilt only flip the controls in the teach UI. Saved angles stay servo angles.
+    // A field that is left out keeps its old value.
     return this.store.savePointer({
       id,
       name: text(input.name, 'name', { optional: true }) || id,
@@ -46,7 +49,9 @@ export class PointerService {
       haDevice: input.haDevice ? identifier(input.haDevice, 'haDevice') : undefined,
       haEntity: input.haEntity ? identifier(input.haEntity, 'haEntity') : undefined,
       host: text(input.host, 'host', { optional: true }),
-      enabled: bool(input.enabled, 'enabled', true)
+      enabled: bool(input.enabled, 'enabled', true),
+      reversePan: bool(input.reversePan, 'reversePan', old?.reversePan ?? false),
+      reverseTilt: bool(input.reverseTilt, 'reverseTilt', old?.reverseTilt ?? false)
     });
   }
 

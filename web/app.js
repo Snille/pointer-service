@@ -65,9 +65,30 @@ for (const axis of ['pan', 'tilt']) {
   $(`#${axis}`).addEventListener('input', e => setAxis(axis, e.target.value));
   $(`#${axis}-n`).addEventListener('change', e => setAxis(axis, e.target.value));
 }
-document.querySelectorAll('.nudge').forEach(b => b.addEventListener('click', () => {
-  setAxis(b.dataset.axis, Number($(`#${b.dataset.axis}`).value) + Number(b.dataset.step));
-}));
+// A reversed axis flips the slider, the nudge buttons and the arrow keys. The angle itself is unchanged.
+const sign = axis => ($(`#${axis}-reverse`).checked ? -1 : 1);
+const nudge = (axis, delta) => setAxis(axis, Number($(`#${axis}`).value) + sign(axis) * delta);
+document.querySelectorAll('.nudge').forEach(b => b.addEventListener('click', () => nudge(b.dataset.axis, Number(b.dataset.step))));
+
+function showReverse() {
+  const p = state.pointers.find(x => x.id === $('#pointer').value);
+  for (const axis of ['pan', 'tilt']) {
+    const on = !!p?.[axis === 'pan' ? 'reversePan' : 'reverseTilt'];
+    $(`#${axis}-reverse`).checked = on;
+    $(`#${axis}-reverse`).disabled = !p;
+    $(`#${axis}`).classList.toggle('reversed', on);
+  }
+}
+for (const axis of ['pan', 'tilt']) {
+  $(`#${axis}-reverse`).addEventListener('change', run(async e => {
+    const p = state.pointers.find(x => x.id === $('#pointer').value);
+    if (!p) return;
+    const field = axis === 'pan' ? 'reversePan' : 'reverseTilt';
+    try { await api('POST', '/pointers', { id: p.id, name: p.name, driver: p.driver, haDevice: p.haDevice || undefined,
+      haEntity: p.haEntity || undefined, enabled: p.enabled, [field]: e.target.checked }); }
+    finally { await loadPointers(); }
+  }));
+}
 document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) && document.activeElement.type !== 'range') return;
   const step = e.shiftKey ? 2 : 0.5;
@@ -75,7 +96,7 @@ document.addEventListener('keydown', e => {
   if (!map[e.key]) return;
   e.preventDefault();
   const [axis, delta] = map[e.key];
-  setAxis(axis, Number($(`#${axis}`).value) + delta);
+  nudge(axis, delta);
 });
 
 // ---------- Targets ----------
@@ -124,7 +145,7 @@ function selectTarget(name, loadAim = true) {
   if (target && loadAim) {
     const aim = target.aims.find(a => a.pointer === $('#pointer').value) || target.aims[0];
     if (aim) {
-      $('#pointer').value = aim.pointer;
+      $('#pointer').value = aim.pointer; showReverse();
       setAxis('pan', aim.pan, false); setAxis('tilt', aim.tilt, false);
       queueMove();
     }
@@ -146,7 +167,7 @@ function renderAims(target) {
     const td = document.createElement('td');
     td.append(
       button('Show', run(async () => {
-        $('#pointer').value = aim.pointer; setAxis('pan', aim.pan, false); setAxis('tilt', aim.tilt, false);
+        $('#pointer').value = aim.pointer; showReverse(); setAxis('pan', aim.pan, false); setAxis('tilt', aim.tilt, false);
         await api('POST', '/point-raw', { pointer: aim.pointer, pan: aim.pan, tilt: aim.tilt });
       })),
       button('↑', run(() => reorder(target, index, -1)), index === 0),
@@ -228,7 +249,7 @@ $('#delete-target').addEventListener('click', run(async () => {
   await loadTargets();
   selectTarget(null);
 }));
-$('#pointer').addEventListener('change', () => { localStorage.setItem('pointer', $('#pointer').value); selectTarget(state.selected); });
+$('#pointer').addEventListener('change', () => { localStorage.setItem('pointer', $('#pointer').value); showReverse(); selectTarget(state.selected); });
 
 // ---------- Pointers ----------
 async function loadPointers() {
@@ -237,6 +258,7 @@ async function loadPointers() {
   const previous = select.value || localStorage.getItem('pointer');
   select.replaceChildren(...state.pointers.filter(p => p.enabled).map(p => new Option(`${p.name} (${p.id})`, p.id)));
   if (state.pointers.some(p => p.id === previous)) select.value = previous;
+  showReverse();
 
   const body = $('#pointers tbody');
   body.replaceChildren();

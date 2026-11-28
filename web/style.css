@@ -44,6 +44,8 @@ button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent);
 .field { display: grid; gap: .3rem; margin: .4rem 0 .8rem; max-width: 320px; }
 .axis { display: grid; grid-template-columns: 2.8rem auto auto 1fr auto auto 5rem; gap: .35rem; align-items: center; margin: .4rem 0; }
 .axis input[type="range"] { accent-color: var(--accent); width: 100%; padding: 0; }
+.axis input[type="range"].reversed { direction: rtl; }
+.axis .reverse { white-space: nowrap; }
 .nudge { padding: .3rem .55rem; }
 .list { list-style: none; padding: 0; margin: .5rem 0; max-height: 55vh; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
 .list li { padding: .4rem .6rem; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; gap: .5rem; }

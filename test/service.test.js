@@ -132,3 +132,31 @@ test('the HA driver reports an unavailable pointer as offline', async () => {
   const s = await ha.status({ id: 'p', haDevice: 'p', haEntity: 'p' });
   assert.equal(s.online, false);
 });
+
+test('reverse flags are kept when left out and do not change saved angles', async () => {
+  const { service, fake } = setup();
+  service.savePointer({ id: 'laser-pointer-01', reversePan: true });
+  service.savePointer({ id: 'laser-pointer-01', name: 'Pointer 1', reverseTilt: true });
+  const p = service.store.pointer('laser-pointer-01');
+  assert.equal(p.reversePan, true);
+  assert.equal(p.reverseTilt, true);
+  service.saveAim('IVAR-A-H3-P2', 'laser-pointer-01', { pan: 30, tilt: 140 });
+  await service.pointAt('IVAR-A-H3-P2');
+  assert.deepEqual(fake.state.get('laser-pointer-01'), { pan: 30, tilt: 140, laser: true });
+});
+
+test('a 0.1.0 database gets the reverse columns', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const file = join(mkdtempSync(join(tmpdir(), 'ps-')), 'old.sqlite');
+  const old = new DatabaseSync(file);
+  old.exec(`CREATE TABLE pointers (id TEXT PRIMARY KEY COLLATE NOCASE, name TEXT NOT NULL, driver TEXT NOT NULL,
+    ha_device TEXT, ha_entity TEXT, host TEXT, enabled INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL);
+    INSERT INTO pointers VALUES ('p1', 'P1', 'fake', NULL, NULL, NULL, 1, '2026-11-28');`);
+  old.close();
+  const store = new Store(file);
+  assert.equal(store.pointer('p1').reversePan, false);
+  store.close();
+});
