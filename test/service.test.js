@@ -54,10 +54,10 @@ test('point_at rejects unknown and untaught targets', async () => {
   await assert.rejects(service.pointAt('IVAR-A-H3-P2'), e => e.status === 409);
 });
 
-test('angles are checked and rounded to 0.5', async () => {
+test('angles are checked and rounded to 0.1', async () => {
   const { service, fake } = setup();
-  const r = await service.pointRaw('laser-pointer-01', 12.3, '90.8');
-  assert.deepEqual(r, { pointer: 'laser-pointer-01', pan: 12.5, tilt: 91 });
+  const r = await service.pointRaw('laser-pointer-01', 12.34, '90.86');
+  assert.deepEqual(r, { pointer: 'laser-pointer-01', pan: 12.3, tilt: 90.9 });
   await assert.rejects(service.pointRaw('laser-pointer-01', 181, 0), /0 to 180/);
   await assert.rejects(service.pointRaw('laser-pointer-01', 'x', 0), /number/);
   assert.equal(fake.calls.length, 1);

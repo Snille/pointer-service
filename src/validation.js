@@ -30,12 +30,12 @@ export function identifier(value, name) {
   return id;
 }
 
-// Servo angles: degrees 0-180 in steps of 0.5, as the firmware accepts them.
+// Servo angles: degrees 0-180 in steps of 0.1, as the firmware accepts them.
 export function angle(value, name) {
   const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
   if (typeof number !== 'number' || !Number.isFinite(number)) throw new InputError(`${name} must be a number.`);
   if (number < 0 || number > 180) throw new InputError(`${name} must be from 0 to 180 degrees.`);
-  return Math.round(number * 2) / 2;
+  return Math.round(number * 10) / 10;
 }
 
 export function bool(value, name, fallback) {

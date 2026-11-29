@@ -55,7 +55,7 @@ async function sendMove() {
 }
 
 function setAxis(axis, value, move = true) {
-  const v = Math.min(180, Math.max(0, Math.round(Number(value) * 2) / 2));
+  const v = Math.min(180, Math.max(0, Math.round(Number(value) * 10) / 10));
   if (!Number.isFinite(v)) return;
   $(`#${axis}`).value = v;
   $(`#${axis}-n`).value = v;
@@ -91,7 +91,7 @@ for (const axis of ['pan', 'tilt']) {
 }
 document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) && document.activeElement.type !== 'range') return;
-  const step = e.shiftKey ? 2 : 0.5;
+  const step = e.shiftKey ? 1 : 0.1;
   const map = { ArrowLeft: ['pan', -step], ArrowRight: ['pan', step], ArrowDown: ['tilt', -step], ArrowUp: ['tilt', step] };
   if (!map[e.key]) return;
   e.preventDefault();

@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 0.3.0 — 2026-11-29
+
+- Angles go in steps of **0.1°** instead of 0.5°, so a dot can be aimed more exactly.
+  The firmware of the laser pointers (v1.1.2) takes the same step.
+- Teach UI: arrow keys and ‹ › move 0.1°, Shift and « » move 1°.
+- Saved angles do not change.
+
 ## 0.2.0 — 2026-11-28
 
 - **Reverse** check box on the Pan and Tilt rows of the teach UI. It is saved per pointer

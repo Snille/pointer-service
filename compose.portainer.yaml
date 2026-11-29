@@ -2,7 +2,7 @@
 name: pointer-service
 services:
   pointer-service:
-    image: ${POINTER_IMAGE:-ghcr.io/snille/pointer-service:0.2.0}
+    image: ${POINTER_IMAGE:-ghcr.io/snille/pointer-service:0.3.0}
     ports:
       # Publish on the LAN only; never forward this port from the internet.
       - "${POINTER_BIND:-0.0.0.0}:${POINTER_PORT:-3240}:3240"

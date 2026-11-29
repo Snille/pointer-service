@@ -7,7 +7,7 @@ const definitions = [
   ['list_pointers', 'List pointers', 'List the laser pointers and whether each is online.', {}, []],
   ['point_at', 'Point at target', 'Point a laser at a known target. A target is a Storage System location_id (for example IVAR-A-H3-P2) or a free name. Uses the first online pointer in the preferred order; all=true lights every pointer that can reach it.',
     { target: { type: 'string' }, all: { type: 'boolean' } }, ['target']],
-  ['point_raw', 'Point at angles', 'Move one pointer to pan and tilt angles (degrees 0-180, steps of 0.5) and switch its laser on. Park is 90/90.',
+  ['point_raw', 'Point at angles', 'Move one pointer to pan and tilt angles (degrees 0-180, steps of 0.1) and switch its laser on. Park is 90/90.',
     { pointer: { type: 'string' }, pan: { type: 'number', minimum: 0, maximum: 180 }, tilt: { type: 'number', minimum: 0, maximum: 180 } }, ['pointer', 'pan', 'tilt']],
   ['laser_off', 'Laser off', 'Switch the laser off on one pointer, or on all pointers when pointer is left out.',
     { pointer: { type: 'string' } }, []]

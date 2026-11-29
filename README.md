@@ -57,7 +57,7 @@ A direct driver (ESPHome web_server or native API) can be added later behind the
 Open `/`. Add the pointers in the Pointers panel. Then:
 
 1. Pick a target (or press **Import from Storage System**).
-2. Pick a pointer. With **Live** on, the dot follows the sliders. Arrow keys move it 0.5° (Shift: 2°).
+2. Pick a pointer. With **Live** on, the dot follows the sliders. Arrow keys and ‹ › move it 0.1° (Shift and « »: 1°).
 3. Press **Save aim**. Order several aims with ↑ ↓.
 
 If left/right or up/down feel the wrong way, tick **Reverse** on that axis. It is saved for the
@@ -77,7 +77,7 @@ pointer and only flips the controls; the saved angles stay the same.
 | `PUT /api/targets/:name/aims/:pointer` | `{pan, tilt, priority?}` | Save an aim. |
 | `DELETE /api/targets/:name/aims/:pointer` | | Delete an aim. |
 | `POST /api/point-at` | `{target, all?}` | Point at a target. 404 unknown, 409 untaught, 503 no pointer reached it. |
-| `POST /api/point-raw` | `{pointer, pan, tilt}` | Move to angles (0–180, step 0.5) and switch the laser on. |
+| `POST /api/point-raw` | `{pointer, pan, tilt}` | Move to angles (0–180, step 0.1) and switch the laser on. |
 | `POST /api/laser-off` | `{pointer?}` | One laser off, or all. |
 | `POST /api/import/storagesystem` | | Import every Storage System location as a target. Keeps aims. |
 
