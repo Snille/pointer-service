@@ -132,8 +132,9 @@ actions:
 1. Bump `VERSION`, add the entry to `docs/HISTORY.md`, run `npm run check` and commit.
 2. Tag and push: `git tag v<version>` and `git push origin main v<version>`. GitHub Actions runs the tests,
    publishes `ghcr.io/snille/pointer-service:<version>` and `:latest`, and creates the release.
-3. In Portainer, create or update the stack from `compose.portainer.yaml`. Set `HA_URL`, `HA_TOKEN`
-   and the other variables in the stack environment.
+3. In Portainer, create the stack once from `compose.portainer.yaml`. Set `HA_URL`, `HA_TOKEN`
+   and the other variables in the stack environment. The stack uses `:latest`, so for each new
+   release you only click **Pull and redeploy**. Set `POINTER_IMAGE` to a version tag to stay on one version.
 4. Check `GET /healthz`.
 
 ## Later
