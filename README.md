@@ -38,8 +38,8 @@ docker compose up --build
 | `POINTER_API_KEY` | empty | When set, `/api/*` and `/mcp` need it in `x-api-key` or `Authorization: Bearer`. |
 | `HA_URL`, `HA_TOKEN` | empty | Home Assistant URL and long-lived access token for the `ha` driver. |
 | `STORAGESYSTEM_URL`, `STORAGESYSTEM_KEY` | empty | Storage System Base URL and management key, for the location import. |
-| `POINTER_TOUR_SECONDS` | `3` | A tour over several targets shows each one this long (0.5–60 s). |
-| `POINTER_TOUR_ROUNDS` | `2` | How many times a tour shows each target (0–10). After the last round the dot goes back to the first target and stays. `0` = only the first target. |
+| `POINTER_TOUR_SECONDS` | `3` | Default: a tour over several targets shows each one this long (0.5–60 s). A value saved in the web UI (**Tour**) wins. |
+| `POINTER_TOUR_ROUNDS` | `2` | Default: how many times a tour shows each target (0–10). A value saved in the web UI wins. After the last round the dot goes back to the first target and stays. `0` = only the first target. |
 
 ## Drivers
 
@@ -62,6 +62,9 @@ Open `/`. Add the pointers in the Pointers panel. Then:
 2. Pick a pointer. With **Live** on, the dot follows the sliders. Arrow keys and ‹ › move it 0.1° (Shift and « »: 1°).
 3. Press **Save aim**. Order several aims with ↑ ↓.
 
+**Tour** (in the web UI): seconds per place and rounds for an answer with several places.
+Saved in the database, so a restart or a new image keeps them. Rounds 0 = only the first place.
+
 If left/right or up/down feel the wrong way, tick **Reverse** on that axis. It is saved for the
 pointer and only flips the controls; the saved angles stay the same.
 
@@ -80,6 +83,7 @@ pointer and only flips the controls; the saved angles stay the same.
 | `DELETE /api/targets/:name/aims/:pointer` | | Delete an aim. |
 | `POST /api/point-at` | `{target, all?}` | Point at a target. 404 unknown, 409 untaught, 503 no pointer reached it. |
 | `POST /api/point-at` | `{targets, all?, seconds?, rounds?}` | Tour: point at the first target now, then at each target in turn (see `POINTER_TOUR_*`), and end on the first. Unknown and untaught targets are left out (`tour.skipped`). The answer comes after the first point. A new point, raw move or laser off ends the tour. |
+| `GET` / `PUT /api/settings/tour` | `{seconds?, rounds?}` | Read or save the tour settings (0.5–60 s, 0–10 rounds). A field that is left out keeps its value. |
 | `POST /api/point-raw` | `{pointer, pan, tilt}` | Move to angles (0–180, step 0.1) and switch the laser on. |
 | `POST /api/laser-off` | `{pointer?}` | One laser off, or all. |
 | `POST /api/import/storagesystem` | | Import every Storage System location as a target. Keeps aims. |

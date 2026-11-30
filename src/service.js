@@ -5,15 +5,30 @@ import { DriverError } from './drivers.js';
 export class PointerService {
   #tour = null;
 
-  // tour: how long a tour over several targets shows each one, and how many rounds it makes.
-  // clock is replaceable so tests do not wait.
+  // tour: the defaults for how long a tour shows each target and how many rounds it makes
+  // (from the environment). Values saved in the web UI win over them. clock is replaceable so
+  // tests do not wait.
   constructor({ store, drivers, defaultDriver = 'ha', importer = null, tour = {}, clock = globalThis }) {
     this.store = store;
     this.drivers = drivers;
     this.defaultDriver = defaultDriver;
     this.importer = importer;
-    this.tour = { seconds: tourSeconds(tour.seconds, 'tour seconds', 3), rounds: tourRounds(tour.rounds, 'tour rounds', 2) };
+    this.tourDefaults = { seconds: tourSeconds(tour.seconds, 'tour seconds', 3), rounds: tourRounds(tour.rounds, 'tour rounds', 2) };
     this.clock = clock;
+  }
+
+  get tour() {
+    const saved = this.store.setting('tour') || {};
+    return { seconds: saved.seconds ?? this.tourDefaults.seconds, rounds: saved.rounds ?? this.tourDefaults.rounds };
+  }
+
+  // Saves the tour settings from the web UI. A field that is left out keeps its value.
+  saveTour(input) {
+    object(input);
+    const now = this.tour;
+    const tour = { seconds: tourSeconds(input.seconds, 'seconds', now.seconds), rounds: tourRounds(input.rounds, 'rounds', now.rounds) };
+    this.store.saveSetting('tour', tour);
+    return tour;
   }
 
   // A new point, raw move or laser off ends a running tour.

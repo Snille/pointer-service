@@ -47,6 +47,14 @@ test('REST: targets starts a tour with the tour settings from the environment', 
   await app.call('POST', '/api/laser-off', {});
   assert.equal(app.service.touring, false);
   assert.equal((await app.call('POST', '/api/point-at', { targets: [] })).status, 400);
+  assert.deepEqual((await app.call('GET', '/api/settings/tour')).data, { seconds: 4, rounds: 1 });
+  assert.deepEqual((await app.call('PUT', '/api/settings/tour', { seconds: 2.5, rounds: 3 })).data, { seconds: 2.5, rounds: 3 });
+  assert.deepEqual((await app.call('GET', '/api/info')).data.tour, { seconds: 2.5, rounds: 3 });
+  assert.equal((await app.call('PUT', '/api/settings/tour', { rounds: 11 })).status, 400);
+  assert.equal((await app.call('GET', '/api/settings/other')).status, 404);
+  const toured = await app.call('POST', '/api/point-at', { targets: ['A', 'B'] });
+  assert.equal(toured.data.tour.seconds, 2.5);
+  await app.call('POST', '/api/laser-off', {});
 });
 
 test('REST: another site cannot drive the lasers', async t => {

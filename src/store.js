@@ -37,6 +37,10 @@ export class Store {
         updated_at TEXT NOT NULL,
         PRIMARY KEY (target, pointer)
       );
+      CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
     `);
     // Databases from 0.1.0 lack the reverse columns.
     const columns = this.db.prepare('PRAGMA table_info(pointers)').all().map(c => c.name);
@@ -46,6 +50,17 @@ export class Store {
   }
 
   close() { this.db.close(); }
+
+  // Small settings saved from the web UI, as JSON. Missing keys give undefined.
+  setting(key) {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+    return row ? JSON.parse(row.value) : undefined;
+  }
+
+  saveSetting(key, value) {
+    this.db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run(key, JSON.stringify(value));
+  }
 
   pointers() {
     return this.db.prepare('SELECT * FROM pointers ORDER BY id').all().map(toPointer);

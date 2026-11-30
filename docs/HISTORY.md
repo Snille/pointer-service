@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 0.5.0 — 2026-11-30
+
+- **Tour settings in the web UI.** A **Tour** panel sets seconds per place and rounds.
+  They are saved in the database (new `settings` table) and win over `POINTER_TOUR_SECONDS`
+  and `POINTER_TOUR_ROUNDS`, which are now only the defaults. `GET` / `PUT
+  /api/settings/tour` read and save them.
+
 ## 0.4.0 — 2026-11-30
 
 - **Tour over several places.** `POST /api/point-at` and the MCP tool `point_at` take

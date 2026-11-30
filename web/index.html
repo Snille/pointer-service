@@ -76,6 +76,21 @@
       <button id="delete-target" class="ghost danger" disabled>Delete target</button>
     </section>
 
+    <section class="panel" id="tour-panel">
+      <h2>Tour</h2>
+      <p class="muted hint">When an answer names several places, the dot shows each place in turn, then goes back to the first place and stays there.</p>
+      <form id="tour-form" class="row">
+        <label class="field inline">Seconds per place
+          <input name="seconds" type="number" min="0.5" max="60" step="0.5" required>
+        </label>
+        <label class="field inline">Rounds
+          <input name="rounds" type="number" min="0" max="10" step="1" required>
+        </label>
+        <button class="primary">Save tour</button>
+      </form>
+      <p class="muted hint">Rounds 0 = only the first place. Example with two places, 2 rounds: A, B, A, B, then A.</p>
+    </section>
+
     <section class="panel" id="pointers-panel">
       <h2>Pointers</h2>
       <table id="pointers"><thead><tr><th>Id</th><th>Name</th><th>Driver</th><th>HA device / entity</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>

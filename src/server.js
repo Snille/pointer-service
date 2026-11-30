@@ -109,6 +109,13 @@ export function createApp(service, env = process.env) {
           return json(service.saveAim(parts[1], parts[3], await body(req)));
         case 'DELETE /targets/:/aims/:':
           return json(service.deleteAim(parts[1], parts[3]));
+        // The route pattern turns /settings/tour into /settings/:, so the name is checked here.
+        case 'GET /settings/:':
+          if (parts[1] !== 'tour') throw new InputError('Not found.', 404);
+          return json(service.tour);
+        case 'PUT /settings/:':
+          if (parts[1] !== 'tour') throw new InputError('Not found.', 404);
+          return json(service.saveTour(await body(req)));
         case 'POST /point-at': {
           const input = await body(req);
           if (input.targets !== undefined) return json(await service.pointAtTargets(input.targets, { all: input.all === true, seconds: input.seconds, rounds: input.rounds }));

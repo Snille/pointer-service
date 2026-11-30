@@ -103,3 +103,16 @@ test('tour input is checked', async () => {
   await assert.rejects(service.pointAtTargets(['A', 'B'], { rounds: 1.5 }), e => e.status === 400);
   assert.throws(() => setup({ seconds: 'abc' }), e => e.status === 400);
 });
+
+test('tour settings saved from the web UI win over the environment and survive a restart', async () => {
+  const store = new Store();
+  const make = () => new PointerService({ store, drivers: { fake: new FakeDriver() }, defaultDriver: 'fake', tour: { seconds: '3', rounds: '2' }, clock: manualClock() });
+  const service = make();
+  assert.deepEqual(service.tour, { seconds: 3, rounds: 2 });
+  assert.deepEqual(service.saveTour({ seconds: 5 }), { seconds: 5, rounds: 2 });
+  assert.deepEqual(service.saveTour({ rounds: 0 }), { seconds: 5, rounds: 0 });
+  assert.deepEqual(make().tour, { seconds: 5, rounds: 0 });
+  assert.throws(() => service.saveTour({ seconds: 100 }), e => e.status === 400);
+  assert.throws(() => service.saveTour({ rounds: -1 }), e => e.status === 400);
+  assert.deepEqual(service.tour, { seconds: 5, rounds: 0 });
+});

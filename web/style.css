@@ -23,7 +23,8 @@ h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
 h3 { font-size: .95rem; margin: 1.2rem 0 .4rem; }
 .dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); display: inline-block; }
 main { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.6fr); gap: 1rem; padding: 1rem 1.2rem; }
-#pointers-panel { grid-column: 1 / -1; }
+#pointers-panel, #tour-panel { grid-column: 1 / -1; }
+.field.inline { margin: 0; max-width: 11rem; }
 @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; min-width: 0; }
 .muted { color: var(--muted); }

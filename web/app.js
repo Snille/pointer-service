@@ -308,6 +308,18 @@ $('#pointer-form').addEventListener('submit', run(async e => {
   await loadPointers();
 }));
 
+// ---------- Tour ----------
+function showTour(tour) {
+  const f = $('#tour-form');
+  f.seconds.value = tour.seconds; f.rounds.value = tour.rounds;
+}
+$('#tour-form').addEventListener('submit', run(async e => {
+  e.preventDefault();
+  const f = e.target;
+  showTour(await api('PUT', '/settings/tour', { seconds: Number(f.seconds.value), rounds: Number(f.rounds.value) }));
+  toast('Tour saved.');
+}));
+
 // ---------- Start ----------
 paintThemeButton();
 run(async () => {
@@ -317,6 +329,7 @@ run(async () => {
   const driver = $('#pointer-form').elements.driver;
   driver.replaceChildren(...state.info.drivers.map(d => new Option(d, d)));
   driver.value = state.info.defaultDriver;
+  showTour(await api('GET', '/settings/tour'));
   await loadPointers();
   await loadTargets();
 })();
