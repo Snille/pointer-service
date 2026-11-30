@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 0.4.0 — 2026-11-30
+
+- **Tour over several places.** `POST /api/point-at` and the MCP tool `point_at` take
+  `targets` (a list). The dot shows each place in turn for `POINTER_TOUR_SECONDS` (default 3),
+  the whole list `POINTER_TOUR_ROUNDS` times (default 2), and then goes back to the first place
+  and stays. A request can give its own `seconds` and `rounds`. A new point, raw move or laser
+  off ends the tour. `GET /api/info` shows the tour settings.
+- Reason: an answer can name two places, and before this only the first one was shown.
+
 ## 0.3.0 — 2026-11-29
 
 - Angles go in steps of **0.1°** instead of 0.5°, so a dot can be aimed more exactly.

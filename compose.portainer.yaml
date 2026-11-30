@@ -13,6 +13,8 @@ services:
       HA_TOKEN: ${HA_TOKEN:?Set a Home Assistant long-lived access token}
       STORAGESYSTEM_URL: ${STORAGESYSTEM_URL:-}
       STORAGESYSTEM_KEY: ${STORAGESYSTEM_KEY:-}
+      POINTER_TOUR_SECONDS: ${POINTER_TOUR_SECONDS:-3}
+      POINTER_TOUR_ROUNDS: ${POINTER_TOUR_ROUNDS:-2}
       TZ: ${TZ:-Europe/Stockholm}
     volumes:
       - data:/data

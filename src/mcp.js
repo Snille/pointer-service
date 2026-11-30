@@ -5,8 +5,8 @@ const definitions = [
   ['list_targets', 'List targets', 'List the places the pointers know, with their aims. Optional query filters by name or title.',
     { query: { type: 'string' } }, []],
   ['list_pointers', 'List pointers', 'List the laser pointers and whether each is online.', {}, []],
-  ['point_at', 'Point at target', 'Point a laser at a known target. A target is a Storage System location_id (for example IVAR-A-H3-P2) or a free name. Uses the first online pointer in the preferred order; all=true lights every pointer that can reach it.',
-    { target: { type: 'string' }, all: { type: 'boolean' } }, ['target']],
+  ['point_at', 'Point at target', 'Point a laser at a known target. A target is a Storage System location_id (for example IVAR-A-H3-P2) or a free name. Uses the first online pointer in the preferred order; all=true lights every pointer that can reach it. Give targets (a list) instead of target to show several places in turn: each for seconds, the list rounds times, then back to the first.',
+    { target: { type: 'string' }, targets: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 20 }, seconds: { type: 'number', minimum: 0.5, maximum: 60 }, rounds: { type: 'integer', minimum: 0, maximum: 10 }, all: { type: 'boolean' } }, []],
   ['point_raw', 'Point at angles', 'Move one pointer to pan and tilt angles (degrees 0-180, steps of 0.1) and switch its laser on. Park is 90/90.',
     { pointer: { type: 'string' }, pan: { type: 'number', minimum: 0, maximum: 180 }, tilt: { type: 'number', minimum: 0, maximum: 180 } }, ['pointer', 'pan', 'tilt']],
   ['laser_off', 'Laser off', 'Switch the laser off on one pointer, or on all pointers when pointer is left out.',
@@ -47,7 +47,9 @@ export async function handleMcp(message, service, version) {
       const pointers = await service.listPointers();
       return success(result({ count: pointers.length, pointers }));
     }
-    if (name === 'point_at') return success(result(await service.pointAt(args.target, { all: args.all === true })));
+    if (name === 'point_at') return success(result(args.targets !== undefined
+      ? await service.pointAtTargets(args.targets, { all: args.all === true, seconds: args.seconds, rounds: args.rounds })
+      : await service.pointAt(args.target, { all: args.all === true })));
     if (name === 'point_raw') return success(result(await service.pointRaw(args.pointer, args.pan, args.tilt)));
     return success(result(await service.laserOff(args.pointer)));
   } catch (error) {

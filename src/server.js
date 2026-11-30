@@ -42,7 +42,8 @@ export function buildService(env = process.env, { fetch = globalThis.fetch } = {
     ha: new HaDriver({ url: env.HA_URL, token: env.HA_TOKEN, fetch })
   };
   const importer = env.STORAGESYSTEM_URL ? new StorageSystemImporter({ url: env.STORAGESYSTEM_URL, key: env.STORAGESYSTEM_KEY, fetch }) : null;
-  return new PointerService({ store, drivers, defaultDriver: env.POINTER_DRIVER || 'ha', importer });
+  return new PointerService({ store, drivers, defaultDriver: env.POINTER_DRIVER || 'ha', importer,
+    tour: { seconds: env.POINTER_TOUR_SECONDS, rounds: env.POINTER_TOUR_ROUNDS } });
 }
 
 export function createApp(service, env = process.env) {
@@ -89,7 +90,7 @@ export function createApp(service, env = process.env) {
         : `${method} /${parts.map((p, i) => (i % 2 ? ':' : p)).join('/')}`;
       switch (route) {
         case 'GET /info':
-          return json({ version, importer: !!service.importer, drivers: Object.keys(service.drivers), defaultDriver: service.defaultDriver });
+          return json({ version, importer: !!service.importer, drivers: Object.keys(service.drivers), defaultDriver: service.defaultDriver, tour: service.tour });
         case 'GET /pointers':
           return json({ pointers: await service.listPointers() });
         case 'POST /pointers':
@@ -110,6 +111,7 @@ export function createApp(service, env = process.env) {
           return json(service.deleteAim(parts[1], parts[3]));
         case 'POST /point-at': {
           const input = await body(req);
+          if (input.targets !== undefined) return json(await service.pointAtTargets(input.targets, { all: input.all === true, seconds: input.seconds, rounds: input.rounds }));
           return json(await service.pointAt(input.target, { all: input.all === true }));
         }
         case 'POST /point-raw': {

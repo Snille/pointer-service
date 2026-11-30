@@ -38,6 +38,8 @@ docker compose up --build
 | `POINTER_API_KEY` | empty | When set, `/api/*` and `/mcp` need it in `x-api-key` or `Authorization: Bearer`. |
 | `HA_URL`, `HA_TOKEN` | empty | Home Assistant URL and long-lived access token for the `ha` driver. |
 | `STORAGESYSTEM_URL`, `STORAGESYSTEM_KEY` | empty | Storage System Base URL and management key, for the location import. |
+| `POINTER_TOUR_SECONDS` | `3` | A tour over several targets shows each one this long (0.5–60 s). |
+| `POINTER_TOUR_ROUNDS` | `2` | How many times a tour shows each target (0–10). After the last round the dot goes back to the first target and stays. `0` = only the first target. |
 
 ## Drivers
 
@@ -77,6 +79,7 @@ pointer and only flips the controls; the saved angles stay the same.
 | `PUT /api/targets/:name/aims/:pointer` | `{pan, tilt, priority?}` | Save an aim. |
 | `DELETE /api/targets/:name/aims/:pointer` | | Delete an aim. |
 | `POST /api/point-at` | `{target, all?}` | Point at a target. 404 unknown, 409 untaught, 503 no pointer reached it. |
+| `POST /api/point-at` | `{targets, all?, seconds?, rounds?}` | Tour: point at the first target now, then at each target in turn (see `POINTER_TOUR_*`), and end on the first. Unknown and untaught targets are left out (`tour.skipped`). The answer comes after the first point. A new point, raw move or laser off ends the tour. |
 | `POST /api/point-raw` | `{pointer, pan, tilt}` | Move to angles (0–180, step 0.1) and switch the laser on. |
 | `POST /api/laser-off` | `{pointer?}` | One laser off, or all. |
 | `POST /api/import/storagesystem` | | Import every Storage System location as a target. Keeps aims. |
@@ -96,10 +99,11 @@ claude mcp add --transport http --scope user pointer-service http://<host>:3240/
 
 Storage System needs no change. Its Home Assistant integration fires the event
 `storagesystem_result` after every search or question. `location_id` holds the place of the best match.
+From storagesystem-ha 1.0.9, `location_ids` holds every place of the answer, best first.
 
 **Node-RED** (no Home Assistant restart needed): an `events: all` node for `storagesystem_result` →
-a function node that reads `msg.payload.event.location_id` (stop when it is empty) and sets
-`msg.payload = { target }` → an `http request` node, `POST http://<host>:3240/api/point-at`, return a parsed JSON object.
+a function node that reads `msg.payload.event.location_ids` (or `location_id` on older versions; stop when it is empty) and sets
+`msg.payload = { targets }` → an `http request` node, `POST http://<host>:3240/api/point-at`, return a parsed JSON object.
 
 **Home Assistant automation**, as an alternative (a new `rest_command` needs a restart):
 

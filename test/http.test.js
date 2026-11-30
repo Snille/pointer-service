@@ -31,6 +31,24 @@ test('REST: teach a target and point at it', async t => {
   assert.equal((await app.call('POST', '/api/import/storagesystem')).status, 503);
 });
 
+test('REST: targets starts a tour with the tour settings from the environment', async t => {
+  const app = await start({ POINTER_TOUR_SECONDS: '4', POINTER_TOUR_ROUNDS: '1' });
+  t.after(app.close);
+  assert.deepEqual((await app.call('GET', '/api/info')).data.tour, { seconds: 4, rounds: 1 });
+  await app.call('POST', '/api/pointers', { id: 'p1' });
+  for (const name of ['A', 'B']) {
+    await app.call('POST', '/api/targets', { name });
+    await app.call('PUT', `/api/targets/${name}/aims/p1`, { pan: 90, tilt: 90 });
+  }
+  const pointed = await app.call('POST', '/api/point-at', { targets: ['A', 'B'] });
+  assert.equal(pointed.data.target, 'A');
+  assert.deepEqual(pointed.data.tour, { targets: ['A', 'B'], seconds: 4, rounds: 1, steps: 3, skipped: [] });
+  assert.equal(app.service.touring, true);
+  await app.call('POST', '/api/laser-off', {});
+  assert.equal(app.service.touring, false);
+  assert.equal((await app.call('POST', '/api/point-at', { targets: [] })).status, 400);
+});
+
 test('REST: another site cannot drive the lasers', async t => {
   const app = await start();
   t.after(app.close);
