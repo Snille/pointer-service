@@ -21,22 +21,11 @@ let toastTimer;
 function toast(message, error = false) {
   const el = $('#toast');
   el.textContent = message;
-  el.className = `show${error ? ' error' : ''}`;
+  el.className = `alert show${error ? ' danger' : ''}`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.className = ''; }, error ? 6000 : 2500);
+  toastTimer = setTimeout(() => { el.className = `alert${error ? ' danger' : ''}`; }, error ? 6000 : 2500);
 }
 const run = work => async (...args) => { try { await work(...args); } catch (e) { toast(e.message, true); } };
-
-// ---------- Theme ----------
-function paintThemeButton() {
-  $('#theme').textContent = document.documentElement.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme';
-}
-$('#theme').addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem('theme', next);
-  paintThemeButton();
-});
 
 // ---------- Live movement ----------
 // One request at a time: while a move is under way, only the newest position waits.
@@ -120,7 +109,7 @@ function renderTargets() {
     left.append(name);
     if (t.title) { const title = document.createElement('div'); title.className = 'title'; title.textContent = t.title; left.append(title); }
     const badge = document.createElement('span');
-    badge.className = `badge${t.aims.length ? ' ok' : ''}`;
+    badge.className = `tag${t.aims.length ? ' ok' : ''}`;
     badge.textContent = t.aims.length ? `${t.aims.length} aim${t.aims.length > 1 ? 's' : ''}` : 'untaught';
     li.append(left, badge);
     li.addEventListener('click', () => selectTarget(t.name));
@@ -163,20 +152,20 @@ function renderAims(target) {
   target.aims.forEach((aim, index) => {
     const tr = document.createElement('tr');
     const cells = [String(index + 1), aim.pointer, aim.pan.toFixed(1), aim.tilt.toFixed(1)];
-    for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); }
-    const td = document.createElement('td');
+    cells.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i > 1) td.className = 'num'; tr.append(td); });
+    const td = document.createElement('td'); td.className = 'actions';
     td.append(
       button('Show', run(async () => {
         $('#pointer').value = aim.pointer; showReverse(); setAxis('pan', aim.pan, false); setAxis('tilt', aim.tilt, false);
         await api('POST', '/point-raw', { pointer: aim.pointer, pan: aim.pan, tilt: aim.tilt });
-      })),
-      button('↑', run(() => reorder(target, index, -1)), index === 0),
-      button('↓', run(() => reorder(target, index, 1)), index === target.aims.length - 1),
+      }), false, 'eye'),
+      button('', run(() => reorder(target, index, -1)), index === 0, 'arrow-up', 'Move up'),
+      button('', run(() => reorder(target, index, 1)), index === target.aims.length - 1, 'arrow-down', 'Move down'),
       button('Delete', run(async () => {
         if (!confirm(`Delete the aim of ${aim.pointer} for ${target.name}?`)) return;
         await api('DELETE', `/targets/${encodeURIComponent(target.name)}/aims/${encodeURIComponent(aim.pointer)}`);
         await loadTargets();
-      }))
+      }), false, 'trash-2')
     );
     tr.append(td); body.append(tr);
   });
@@ -193,17 +182,30 @@ async function reorder(target, index, delta) {
   await loadTargets();
 }
 
-function button(label, onClick, disabled = false) {
+// A small ghost button from the kit, with an optional Lucide icon in front of the label.
+function button(label, onClick, disabled = false, icon = '', title = '') {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = label; b.disabled = disabled;
+  b.type = 'button'; b.className = 'small ghost'; b.disabled = disabled;
+  if (title) { b.title = title; b.setAttribute('aria-label', title); }
+  if (icon) b.append(lucide(icon));
+  if (label) b.append(label);
   b.addEventListener('click', onClick);
   return b;
+}
+function lucide(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'lucide inline'); svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#lucide-${name}`);
+  svg.append(use);
+  return svg;
 }
 
 $('#filter').addEventListener('input', renderTargets);
 $('#show-untaught').addEventListener('click', () => {
   state.onlyUntaught = !state.onlyUntaught;
   $('#show-untaught').setAttribute('aria-pressed', String(state.onlyUntaught));
+  $('#show-untaught').classList.toggle('on', state.onlyUntaught);
   renderTargets();
 });
 $('#new-target').addEventListener('submit', run(async e => {
@@ -269,18 +271,18 @@ async function loadPointers() {
     }
     const status = document.createElement('td');
     const badge = document.createElement('span');
-    badge.className = `badge ${p.status?.online ? 'ok' : 'bad'}`;
+    badge.className = `tag ${p.enabled ? (p.status?.online ? 'ok' : 'danger') : ''}`;
     badge.textContent = p.enabled ? (p.status?.online ? 'online' : 'offline') : 'disabled';
     badge.title = p.status?.detail || '';
     status.append(badge); tr.append(status);
-    const actions = document.createElement('td');
+    const actions = document.createElement('td'); actions.className = 'actions';
     actions.append(
-      button('Edit', () => fillPointerForm(p)),
+      button('Edit', () => fillPointerForm(p), false, 'pencil'),
       button('Delete', run(async () => {
         if (!confirm(`Delete pointer ${p.id} and all its aims?`)) return;
         await api('DELETE', `/pointers/${encodeURIComponent(p.id)}`);
         await Promise.all([loadPointers(), loadTargets()]);
-      }))
+      }), false, 'trash-2')
     );
     tr.append(actions); body.append(tr);
   }
@@ -321,7 +323,6 @@ $('#tour-form').addEventListener('submit', run(async e => {
 }));
 
 // ---------- Start ----------
-paintThemeButton();
 run(async () => {
   state.info = await api('GET', '/info');
   $('#version').textContent = `v${state.info.version}`;

@@ -1,7 +1,8 @@
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { timingSafeEqual } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
+import { extname, join, relative, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Store } from './store.js';
 import { FakeDriver, HaDriver } from './drivers.js';
 import { StorageSystemImporter } from './storagesystem.js';
@@ -15,8 +16,19 @@ const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
-  ['/favicon.svg', ['favicon.svg', 'image/svg+xml']]
+  ['/favicon.svg', ['favicon.svg', 'image/svg+xml']],
+  ['/favicon.ico', ['favicon.ico', 'image/x-icon']],
+  ['/apple-touch-icon.png', ['apple-touch-icon.png', 'image/png']]
 ]);
+// Snille's WebUI Kit (web/kit/, copied with the kit's tools/copy_kit.py): every file whose type is known.
+const kitTypes = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '': 'text/plain; charset=utf-8' };
+const kitRoot = fileURLToPath(new URL('../web/kit/', import.meta.url));
+for (const file of readdirSync(kitRoot, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())) {
+  const name = relative(kitRoot, join(file.parentPath, file.name)).split(sep).join('/');
+  const type = kitTypes[extname(name)];
+  if (type) assets.set(`/kit/${name}`, [`kit/${name}`, type]);
+}
 
 function equal(a, b) {
   const left = Buffer.from(a), right = Buffer.from(b);

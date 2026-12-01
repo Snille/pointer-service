@@ -1,41 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-skin="snille">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pointer Service</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <!-- Set the theme before the page paints, so it never flashes light. Dark is the default. -->
-  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- Snille's WebUI Kit: dark by default, the choice is kept per browser. -->
+  <script src="/kit/snille-theme.js"></script>
+  <link rel="stylesheet" href="/kit/snille.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1><span class="dot"></span> Pointer Service <small id="version"></small></h1>
-    <div class="actions">
-      <button id="all-off" class="danger" title="Switch every laser off">All lasers off</button>
-      <button id="theme" title="Switch between dark and light theme">Light theme</button>
-    </div>
+  <script src="/kit/icons.js"></script>
+  <header class="app-bar">
+    <svg class="lucide brand" aria-hidden="true"><use href="#lucide-crosshair"></use></svg>
+    <h1>Pointer <span>Service</span></h1>
+    <span id="version" class="tag"></span>
+    <span class="grow"></span>
+    <button id="all-off" class="danger" title="Switch every laser off">
+      <svg class="lucide inline" aria-hidden="true"><use href="#lucide-circle-x"></use></svg> All lasers off
+    </button>
+    <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch between dark and light theme" title="Switch between dark and light theme">
+      <svg class="lucide inline t-dark" aria-hidden="true"><use href="#lucide-sun"></use></svg>
+      <svg class="lucide inline t-light" aria-hidden="true"><use href="#lucide-moon"></use></svg>
+    </button>
   </header>
 
   <main>
-    <section class="panel" id="targets-panel">
-      <h2>Targets</h2>
+    <section class="card" id="targets-panel">
+      <h2><svg class="lucide inline" aria-hidden="true"><use href="#lucide-list"></use></svg> Targets</h2>
       <input id="filter" type="search" placeholder="Filter targets" autocomplete="off">
       <div class="row">
-        <button id="import" hidden>Import from Storage System</button>
-        <button id="show-untaught" class="ghost" aria-pressed="false">Only untaught</button>
+        <button id="import" class="ghost" hidden>
+          <svg class="lucide inline" aria-hidden="true"><use href="#lucide-download"></use></svg> Import from Storage System
+        </button>
+        <button id="show-untaught" class="chip" aria-pressed="false">Only untaught</button>
       </div>
       <ul id="targets" class="list"></ul>
       <form id="new-target" class="row">
-        <input name="name" placeholder="New target name, e.g. lodstation" required maxlength="200">
-        <button>Add</button>
+        <input name="name" type="text" placeholder="New target name, e.g. lodstation" required maxlength="200">
+        <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-plus"></use></svg> Add</button>
       </form>
     </section>
 
-    <section class="panel" id="aim-panel">
+    <section class="card" id="aim-panel">
       <h2 id="target-title">Pick a target</h2>
-      <p id="target-sub" class="muted"></p>
+      <p id="target-sub" class="sub"></p>
 
       <label class="field">Pointer
         <select id="pointer"></select>
@@ -43,42 +55,46 @@
 
       <div class="axis">
         <label for="pan">Pan</label>
-        <button class="nudge" data-axis="pan" data-step="-1">«</button>
-        <button class="nudge" data-axis="pan" data-step="-0.1">‹</button>
+        <button class="nudge ghost" data-axis="pan" data-step="-1" title="−1°">«</button>
+        <button class="nudge ghost" data-axis="pan" data-step="-0.1" title="−0.1°">‹</button>
         <input id="pan" type="range" min="0" max="180" step="0.1" value="90">
-        <button class="nudge" data-axis="pan" data-step="0.1">›</button>
-        <button class="nudge" data-axis="pan" data-step="1">»</button>
+        <button class="nudge ghost" data-axis="pan" data-step="0.1" title="+0.1°">›</button>
+        <button class="nudge ghost" data-axis="pan" data-step="1" title="+1°">»</button>
         <input id="pan-n" type="number" min="0" max="180" step="0.1" value="90">
         <label class="check reverse"><input id="pan-reverse" type="checkbox"> Reverse</label>
       </div>
       <div class="axis">
         <label for="tilt">Tilt</label>
-        <button class="nudge" data-axis="tilt" data-step="-1">«</button>
-        <button class="nudge" data-axis="tilt" data-step="-0.1">‹</button>
+        <button class="nudge ghost" data-axis="tilt" data-step="-1" title="−1°">«</button>
+        <button class="nudge ghost" data-axis="tilt" data-step="-0.1" title="−0.1°">‹</button>
         <input id="tilt" type="range" min="0" max="180" step="0.1" value="90">
-        <button class="nudge" data-axis="tilt" data-step="0.1">›</button>
-        <button class="nudge" data-axis="tilt" data-step="1">»</button>
+        <button class="nudge ghost" data-axis="tilt" data-step="0.1" title="+0.1°">›</button>
+        <button class="nudge ghost" data-axis="tilt" data-step="1" title="+1°">»</button>
         <input id="tilt-n" type="number" min="0" max="180" step="0.1" value="90">
         <label class="check reverse"><input id="tilt-reverse" type="checkbox"> Reverse</label>
       </div>
-      <p class="muted hint">Arrow keys move the dot (Shift = 2°). The dot follows the sliders while Live is on. Reverse flips an axis for the chosen pointer, so the controls match how it hangs on the wall. Saved angles do not change.</p>
+      <p class="sub hint">Arrow keys move the dot 0.1° (Shift = 1°). The dot follows the sliders while Live is on. Reverse flips an axis for the chosen pointer, so the controls match how it hangs on the wall. Saved angles do not change.</p>
 
       <div class="row">
         <label class="check"><input id="live" type="checkbox" checked> Live</label>
-        <button id="save" class="primary" disabled>Save aim</button>
-        <button id="point-at" disabled>Point at target</button>
-        <button id="park">Park 90/90</button>
-        <button id="off">Laser off</button>
+        <button id="save" disabled><svg class="lucide inline" aria-hidden="true"><use href="#lucide-save"></use></svg> Save aim</button>
+        <button id="point-at" class="ghost" disabled><svg class="lucide inline" aria-hidden="true"><use href="#lucide-crosshair"></use></svg> Point at target</button>
+        <button id="park" class="ghost"><svg class="lucide inline" aria-hidden="true"><use href="#lucide-house"></use></svg> Park 90/90</button>
+        <button id="off" class="ghost"><svg class="lucide inline" aria-hidden="true"><use href="#lucide-circle-x"></use></svg> Laser off</button>
       </div>
 
       <h3>Aims for this target</h3>
-      <table id="aims"><thead><tr><th>Order</th><th>Pointer</th><th>Pan</th><th>Tilt</th><th></th></tr></thead><tbody></tbody></table>
-      <button id="delete-target" class="ghost danger" disabled>Delete target</button>
+      <table id="aims" class="grid"><thead><tr><th>Order</th><th>Pointer</th><th class="num">Pan</th><th class="num">Tilt</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="row">
+        <button id="delete-target" class="ghost danger-text" disabled>
+          <svg class="lucide inline" aria-hidden="true"><use href="#lucide-trash-2"></use></svg> Delete target
+        </button>
+      </div>
     </section>
 
-    <section class="panel" id="tour-panel">
-      <h2>Tour</h2>
-      <p class="muted hint">When an answer names several places, the dot shows each place in turn, then goes back to the first place and stays there.</p>
+    <section class="card" id="tour-panel">
+      <h2><svg class="lucide inline" aria-hidden="true"><use href="#lucide-refresh-cw"></use></svg> Tour</h2>
+      <p class="sub hint">When an answer names several places, the dot shows each place in turn, then goes back to the first place and stays there.</p>
       <form id="tour-form" class="row">
         <label class="field inline">Seconds per place
           <input name="seconds" type="number" min="0.5" max="60" step="0.5" required>
@@ -86,27 +102,27 @@
         <label class="field inline">Rounds
           <input name="rounds" type="number" min="0" max="10" step="1" required>
         </label>
-        <button class="primary">Save tour</button>
+        <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-save"></use></svg> Save tour</button>
       </form>
-      <p class="muted hint">Rounds 0 = only the first place. Example with two places, 2 rounds: A, B, A, B, then A.</p>
+      <p class="sub hint">Rounds 0 = only the first place. Example with two places, 2 rounds: A, B, A, B, then A.</p>
     </section>
 
-    <section class="panel" id="pointers-panel">
-      <h2>Pointers</h2>
-      <table id="pointers"><thead><tr><th>Id</th><th>Name</th><th>Driver</th><th>HA device / entity</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
-      <form id="pointer-form" class="grid">
-        <input name="id" placeholder="Id, e.g. laser-pointer-01" required>
-        <input name="name" placeholder="Name">
+    <section class="card" id="pointers-panel">
+      <h2><svg class="lucide inline" aria-hidden="true"><use href="#lucide-cpu"></use></svg> Pointers</h2>
+      <table id="pointers" class="grid"><thead><tr><th>Id</th><th>Name</th><th>Driver</th><th>HA device / entity</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+      <form id="pointer-form" class="form-grid">
+        <input name="id" type="text" placeholder="Id, e.g. laser-pointer-01" required>
+        <input name="name" type="text" placeholder="Name">
         <select name="driver"></select>
-        <input name="haDevice" placeholder="HA device, e.g. laser_pointer_01">
-        <input name="haEntity" placeholder="HA entity prefix, e.g. workshop_study_laser_pointer_01">
+        <input name="haDevice" type="text" placeholder="HA device, e.g. laser_pointer_01">
+        <input name="haEntity" type="text" placeholder="HA entity prefix, e.g. workshop_study_laser_pointer_01">
         <label class="check"><input name="enabled" type="checkbox" checked> Enabled</label>
-        <button class="primary">Save pointer</button>
+        <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-save"></use></svg> Save pointer</button>
       </form>
     </section>
   </main>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="alert" role="status" aria-live="polite"></div>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

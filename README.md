@@ -4,6 +4,8 @@ A small service that knows **where things are in a workshop** and **points at th
 pointers. Any system can ask it to "point at X": a storage system, Home Assistant, a voice agent,
 a game, or an AI agent over MCP.
 
+![The teach UI: a list of targets on the left, the pan and tilt controls and the saved aims for the chosen target on the right, and the tour settings below](docs/screenshot.png)
+
 - **Pointers**: ESPHome laser pointers (pan/tilt servos + laser). Any number of them.
 - **Targets**: a name for a place. A Storage System `location_id` (for example `IVAR-A-H3-P2`)
   or a free name (`lodstation`).
@@ -64,6 +66,11 @@ Open `/`. Add the pointers in the Pointers panel. Then:
 
 **Tour** (in the web UI): seconds per place and rounds for an answer with several places.
 Saved in the database, so a restart or a new image keeps them. Rounds 0 = only the first place.
+
+The page uses [Snille's WebUI Kit](https://github.com/Snille/Snilles-WebUI-Kit) (private). Its copy
+lives in `web/kit/` and the favicons in `web/`. To update the kit, run its `tools/copy_kit.py web`
+from this folder. `src/server.js` serves every file in `web/kit/` whose type it knows (`kitTypes`).
+The theme switch in the top right is kept per browser; dark is the default.
 
 If left/right or up/down feel the wrong way, tick **Reverse** on that axis. It is saved for the
 pointer and only flips the controls; the saved angles stay the same.

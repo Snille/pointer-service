@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 0.6.0 — 2026-12-01
+
+- **Snille's WebUI Kit.** The web UI uses the kit (0.4.3, copied to `web/kit/`): its colours,
+  fonts, buttons, fields, tables, tags and Lucide icons, the Snille skin, and the kit's dark/light
+  switch (dark by default, kept per browser). `web/style.css` keeps only the layout. The kit's
+  crosshair favicons (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`) replace the old one.
+  `src/server.js` serves every file in `web/kit/` whose type it knows.
+- The hint under the sliders said Shift moves 2°; it moves 1°.
+- A test checks that the page loads the kit, that every icon it uses is in the kit, that
+  `style.css` has no colours of its own, and that the server sends the kit files.
+- README shows a screenshot (`docs/screenshot.png`).
+
 ## 0.5.0 — 2026-11-30
 
 - **Tour settings in the web UI.** A **Tour** panel sets seconds per place and rounds.
