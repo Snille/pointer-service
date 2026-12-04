@@ -109,13 +109,14 @@
 
     <section class="card" id="pointers-panel">
       <h2><svg class="lucide inline" aria-hidden="true"><use href="#lucide-cpu"></use></svg> Pointers</h2>
-      <table id="pointers" class="grid"><thead><tr><th>Id</th><th>Name</th><th>Driver</th><th>HA device / entity</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+      <table id="pointers" class="grid"><thead><tr><th>Id</th><th>Name</th><th>Driver</th><th>HA device / entity / host</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
       <form id="pointer-form" class="form-grid">
         <input name="id" type="text" placeholder="Id, e.g. laser-pointer-01" required>
         <input name="name" type="text" placeholder="Name">
         <select name="driver"></select>
         <input name="haDevice" type="text" placeholder="HA device, e.g. laser_pointer_01">
         <input name="haEntity" type="text" placeholder="HA entity prefix, e.g. workshop_study_laser_pointer_01">
+        <input name="host" type="text" placeholder="Host for a hardware controller, e.g. laser-pointer-01.lan">
         <label class="check"><input name="enabled" type="checkbox" checked> Enabled</label>
         <button><svg class="lucide inline" aria-hidden="true"><use href="#lucide-save"></use></svg> Save pointer</button>
       </form>

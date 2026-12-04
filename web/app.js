@@ -1,6 +1,6 @@
 // Teach UI: pick a target, move the dot with the sliders, save the aim.
 const $ = selector => document.querySelector(selector);
-const state = { targets: [], pointers: [], selected: null, onlyUntaught: false, info: {} };
+const state = { targets: [], pointers: [], selected: null, onlyUntaught: false, info: {}, teachRevision: null };
 
 // ---------- API ----------
 async function api(method, path, body) {
@@ -124,7 +124,10 @@ function renderTargets() {
 
 function selectTarget(name, loadAim = true) {
   const target = state.targets.find(t => t.name === name);
+  const previous = state.selected;
   state.selected = target ? target.name : null;
+  // The service remembers the chosen target, so a hardware controller can save aims for it.
+  if (state.selected !== previous) api('PUT', '/teach', { target: state.selected }).catch(e => toast(e.message, true));
   $('#target-title').textContent = target ? target.name : 'Pick a target';
   $('#target-sub').textContent = target ? [target.title, target.source === 'storagesystem' ? 'from Storage System' : ''].filter(Boolean).join(' · ') : '';
   for (const id of ['#save', '#point-at', '#delete-target']) $(id).disabled = !target;
@@ -266,7 +269,7 @@ async function loadPointers() {
   body.replaceChildren();
   for (const p of state.pointers) {
     const tr = document.createElement('tr');
-    for (const c of [p.id, p.name, p.driver, [p.haDevice, p.haEntity].filter(Boolean).join(' / ') || '—']) {
+    for (const c of [p.id, p.name, p.driver, [p.haDevice, p.haEntity, p.host].filter(Boolean).join(' / ') || '—']) {
       const td = document.createElement('td'); td.textContent = c; tr.append(td);
     }
     const status = document.createElement('td');
@@ -295,7 +298,7 @@ async function loadPointers() {
 
 function fillPointerForm(p) {
   const f = $('#pointer-form');
-  for (const k of ['id', 'name', 'driver', 'haDevice', 'haEntity']) f.elements[k].value = p[k] || '';
+  for (const k of ['id', 'name', 'driver', 'haDevice', 'haEntity', 'host']) f.elements[k].value = p[k] || '';
   f.elements.enabled.checked = p.enabled;
 }
 $('#pointer-form').addEventListener('submit', run(async e => {
@@ -303,7 +306,8 @@ $('#pointer-form').addEventListener('submit', run(async e => {
   const f = e.target.elements;
   await api('POST', '/pointers', {
     id: f.id.value.trim(), name: f.name.value.trim() || undefined, driver: f.driver.value,
-    haDevice: f.haDevice.value.trim() || undefined, haEntity: f.haEntity.value.trim() || undefined, enabled: f.enabled.checked
+    haDevice: f.haDevice.value.trim() || undefined, haEntity: f.haEntity.value.trim() || undefined,
+    host: f.host.value.trim(), enabled: f.enabled.checked
   });
   toast(`Saved pointer ${f.id.value.trim()}.`);
   e.target.reset(); f.driver.value = state.info.defaultDriver;
@@ -322,6 +326,21 @@ $('#tour-form').addEventListener('submit', run(async e => {
   toast('Tour saved.');
 }));
 
+// ---------- Hardware controller ----------
+// A controller saves aims for the chosen target through the service. Poll for its saves and
+// reload, so the table shows the new aim.
+async function watchTeach() {
+  try {
+    const teach = await api('GET', '/teach');
+    if (state.teachRevision !== null && teach.revision !== state.teachRevision) {
+      await loadTargets();
+      if (teach.target) toast(`Saved from the controller → ${teach.target}.`);
+    }
+    state.teachRevision = teach.revision;
+  } catch { /* The next poll tries again. */ }
+}
+setInterval(watchTeach, 2000);
+
 // ---------- Start ----------
 run(async () => {
   state.info = await api('GET', '/info');
@@ -333,4 +352,8 @@ run(async () => {
   showTour(await api('GET', '/settings/tour'));
   await loadPointers();
   await loadTargets();
+  // Pick up the target chosen last time (also in another browser).
+  const teach = await api('GET', '/teach');
+  state.teachRevision = teach.revision;
+  if (teach.target && !state.selected) selectTarget(teach.target);
 })();

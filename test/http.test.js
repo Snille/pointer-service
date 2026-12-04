@@ -89,3 +89,17 @@ test('MCP: initialize, list tools and point', async t => {
   assert.equal(bad.data.result.isError, true);
   assert.match(bad.data.result.content[0].text, /Unknown target/);
 });
+
+test('REST: the teach target and a controller save', async t => {
+  const app = await start();
+  t.after(app.close);
+  await app.call('POST', '/api/pointers', { id: 'p1' });
+  await app.call('POST', '/api/targets', { name: 'lodstation' });
+  assert.equal((await app.call('POST', '/api/teach/save', { pointer: 'p1', pan: 1, tilt: 2 })).status, 409);
+  assert.equal((await app.call('PUT', '/api/teach', { target: 'lodstation' })).data.target, 'lodstation');
+  const saved = await app.call('POST', '/api/teach/save', { pointer: 'p1', pan: 100.25, tilt: 40 });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.data.aim.pan, 100.3);
+  assert.equal((await app.call('GET', '/api/teach')).data.revision, 1);
+  assert.equal((await app.call('POST', '/api/teach/other', {})).status, 404);
+});

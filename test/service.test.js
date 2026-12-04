@@ -160,3 +160,27 @@ test('a 0.1.0 database gets the reverse columns', async () => {
   assert.equal(store.pointer('p1').reversePan, false);
   store.close();
 });
+
+test('a controller saves aims for the target chosen in the teach UI', () => {
+  const { service } = setup();
+  assert.deepEqual(service.teach, { target: null, title: null, revision: 0 });
+  assert.throws(() => service.saveTeachAim({ pointer: 'laser-pointer-01', pan: 10, tilt: 20 }), e => e.status === 409);
+  assert.throws(() => service.selectTeachTarget({ target: 'nowhere' }), e => e.status === 404);
+  assert.equal(service.selectTeachTarget({ target: 'ivar-a-h3-p2' }).target, 'IVAR-A-H3-P2');
+  service.saveAim('IVAR-A-H3-P2', 'laser-pointer-02', { pan: 1, tilt: 2 });
+  const r = service.saveTeachAim({ pointer: 'laser-pointer-01', pan: 12.34, tilt: 56.78 });
+  assert.deepEqual(r.aim, { target: 'IVAR-A-H3-P2', pointer: 'laser-pointer-01', pan: 12.3, tilt: 56.8, priority: 1 });
+  assert.equal(r.revision, 1);
+  // A second save of the same pointer keeps its place in the order.
+  assert.equal(service.saveTeachAim({ pointer: 'laser-pointer-01', pan: 13, tilt: 57 }).aim.priority, 1);
+  assert.equal(service.teach.revision, 2);
+  assert.throws(() => service.saveTeachAim({ pointer: 'missing', pan: 1, tilt: 1 }), e => e.status === 404);
+  assert.equal(service.selectTeachTarget({ target: null }).target, null);
+});
+
+test('a pointer keeps its host when a save leaves it out', () => {
+  const { service } = setup();
+  assert.equal(service.savePointer({ id: 'laser-pointer-01', name: 'Pointer 1', host: 'pointer-1.lan' }).host, 'pointer-1.lan');
+  assert.equal(service.savePointer({ id: 'laser-pointer-01', name: 'Pointer 1', reversePan: true }).host, 'pointer-1.lan');
+  assert.equal(service.savePointer({ id: 'laser-pointer-01', name: 'Pointer 1', host: '' }).host, null);
+});

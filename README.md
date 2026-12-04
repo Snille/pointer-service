@@ -72,6 +72,13 @@ lives in `web/kit/` and the favicons in `web/`. To update the kit, run its `tool
 from this folder. `src/server.js` serves every file in `web/kit/` whose type it knows (`kitTypes`).
 The theme switch in the top right is kept per browser; dark is the default.
 
+**Hardware controller.** A controller with knobs (for example the ESPHome
+`workshop-study-pointer-controller`) can teach without the mouse. The UI tells the service which
+target is chosen (`PUT /api/teach`); the controller moves the dot itself and its **Save** button
+calls `POST /api/teach/save`. The UI checks every 2 seconds and reloads the aims after such a save.
+The controller reads the pointers, their **Host** (the pointer's own address) and their Reverse
+flags from `GET /api/pointers`, so set **Host** on each pointer in the Pointers panel.
+
 If left/right or up/down feel the wrong way, tick **Reverse** on that axis. It is saved for the
 pointer and only flips the controls; the saved angles stay the same.
 
@@ -81,7 +88,7 @@ pointer and only flips the controls; the saved angles stay the same.
 | --- | --- | --- |
 | `GET /healthz` | | Health and version. No key needed. |
 | `GET /api/pointers` | | Pointers with online status. |
-| `POST /api/pointers` | `{id, name?, driver?, haDevice?, haEntity?, enabled?, reversePan?, reverseTilt?}` | Add or update a pointer. A reverse flag that is left out keeps its value. |
+| `POST /api/pointers` | `{id, name?, driver?, haDevice?, haEntity?, host?, enabled?, reversePan?, reverseTilt?}` | Add or update a pointer. A reverse flag or `host` that is left out keeps its value. |
 | `DELETE /api/pointers/:id` | | Delete a pointer and its aims. |
 | `GET /api/targets?query=` | | Targets with their aims. |
 | `POST /api/targets` | `{name, title?}` | Add a target. |
@@ -93,6 +100,8 @@ pointer and only flips the controls; the saved angles stay the same.
 | `GET` / `PUT /api/settings/tour` | `{seconds?, rounds?}` | Read or save the tour settings (0.5–60 s, 0–10 rounds). A field that is left out keeps its value. |
 | `POST /api/point-raw` | `{pointer, pan, tilt}` | Move to angles (0–180, step 0.1) and switch the laser on. |
 | `POST /api/laser-off` | `{pointer?}` | One laser off, or all. |
+| `GET` / `PUT /api/teach` | `{target}` | The target chosen in the teach UI (`null` = none), with `revision`, which counts controller saves. The UI sets it when a target is picked. |
+| `POST /api/teach/save` | `{pointer, pan, tilt}` | Save an aim for the chosen target (a hardware controller's **Save** button). 409 when no target is chosen. |
 | `POST /api/import/storagesystem` | | Import every Storage System location as a target. Keeps aims. |
 
 Browsers from another origin are refused, so a web page cannot drive the lasers.

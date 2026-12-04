@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 0.7.0 — 2026-12-04
+
+- **Teach with a hardware controller.** The service remembers the target chosen in the teach UI
+  (`GET`/`PUT /api/teach`, saved in the settings table). `POST /api/teach/save` saves an aim for
+  that target, for a controller's Save button; 409 when no target is chosen. The UI sets the
+  target when one is picked, picks it again on load, and polls `/api/teach` every 2 s so a save
+  from the controller shows up in the aims table.
+- **Host per pointer** in the Pointers panel and table. A controller reads it from
+  `GET /api/pointers` to talk to the pointer directly. A save that leaves `host` out keeps it, so
+  ticking Reverse no longer clears it.
+- Tests for the teach target, the controller save and keeping the host.
+
 ## 0.6.0 — 2026-12-01
 
 - **Snille's WebUI Kit.** The web UI uses the kit (0.4.3, copied to `web/kit/`): its colours,

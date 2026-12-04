@@ -128,6 +128,14 @@ export function createApp(service, env = process.env) {
         case 'PUT /settings/:':
           if (parts[1] !== 'tour') throw new InputError('Not found.', 404);
           return json(service.saveTour(await body(req)));
+        // The teach UI's chosen target, and saving an aim there (for a hardware controller).
+        case 'GET /teach':
+          return json(service.teach);
+        case 'PUT /teach':
+          return json(service.selectTeachTarget(await body(req)));
+        case 'POST /teach/:':
+          if (parts[1] !== 'save') throw new InputError('Not found.', 404);
+          return json(service.saveTeachAim(await body(req)));
         case 'POST /point-at': {
           const input = await body(req);
           if (input.targets !== undefined) return json(await service.pointAtTargets(input.targets, { all: input.all === true, seconds: input.seconds, rounds: input.rounds }));

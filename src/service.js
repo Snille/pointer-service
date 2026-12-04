@@ -4,6 +4,8 @@ import { DriverError } from './drivers.js';
 // The core logic. The REST API, MCP and the web UI all go through this class.
 export class PointerService {
   #tour = null;
+  // Counts saves from a hardware controller, so the web UI knows when to reload.
+  #teachRevision = 0;
 
   // tour: the defaults for how long a tour shows each target and how many rounds it makes
   // (from the environment). Values saved in the web UI win over them. clock is replaceable so
@@ -75,7 +77,9 @@ export class PointerService {
       driver,
       haDevice: input.haDevice ? identifier(input.haDevice, 'haDevice') : undefined,
       haEntity: input.haEntity ? identifier(input.haEntity, 'haEntity') : undefined,
-      host: text(input.host, 'host', { optional: true }),
+      // The pointer's own address on the LAN, for a hardware controller that talks to it directly.
+      // Left out keeps the old value; an empty string clears it.
+      host: input.host === undefined ? old?.host ?? undefined : text(input.host, 'host', { optional: true }),
       enabled: bool(input.enabled, 'enabled', true),
       reversePan: bool(input.reversePan, 'reversePan', old?.reversePan ?? false),
       reverseTilt: bool(input.reverseTilt, 'reverseTilt', old?.reverseTilt ?? false)
@@ -124,6 +128,31 @@ export class PointerService {
     const target = this.getTarget(targetName);
     if (!this.store.deleteAim(target.name, identifier(pointerId, 'pointer'))) throw new InputError('This target has no aim for that pointer.', 404);
     return this.store.target(target.name);
+  }
+
+  // The target chosen in the teach UI. A hardware controller saves its aims there.
+  get teach() {
+    const name = this.store.setting('teach')?.target;
+    const target = name ? this.store.target(name) : null;
+    return { target: target?.name ?? null, title: target?.title ?? null, revision: this.#teachRevision };
+  }
+
+  selectTeachTarget(input) {
+    object(input);
+    const name = text(input.target, 'target', { optional: true });
+    this.store.saveSetting('teach', { target: name ? this.getTarget(name).name : null });
+    return this.teach;
+  }
+
+  // Saves an aim for the target chosen in the teach UI. The order of existing aims is kept.
+  saveTeachAim(input) {
+    object(input);
+    const { target } = this.teach;
+    if (!target) throw new InputError('No target is chosen in the teach UI.', 409);
+    const saved = this.saveAim(target, input.pointer, { pan: input.pan, tilt: input.tilt });
+    this.#teachRevision += 1;
+    const aim = saved.aims.find(a => a.pointer.toLowerCase() === String(input.pointer).toLowerCase());
+    return { target: saved.name, title: saved.title, aim, revision: this.#teachRevision };
   }
 
   // Points at a target with the first online pointer in the target's preferred order.
